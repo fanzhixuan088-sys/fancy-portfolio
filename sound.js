@@ -1,17 +1,32 @@
-// Original, synthesized ambient score. No external music request or copyrighted recording.
+// Lightweight original 112 BPM pop score: plucked melody, bass and soft percussion.
+// Generated locally with Web Audio; no music file or remote request is needed.
 const tools=document.querySelector('.tools');
 const button=document.createElement('button');button.className='paper-button';button.id='sound-toggle';button.textContent='♫';button.setAttribute('aria-label','开启背景音乐');button.setAttribute('aria-pressed','false');tools?.prepend(button);
-const caption=document.createElement('div');caption.id='voice-caption';caption.hidden=true;caption.textContent='嗨，欢迎来到 fancy 的设计世界，请你展开探索吧。';document.body.append(caption);
+const caption=document.createElement('div');caption.id='voice-caption';caption.hidden=true;caption.textContent='嗨～欢迎来到 fancy 的设计世界，请展开探索吧～';document.body.append(caption);
 const style=document.createElement('style');style.textContent='#sound-toggle{font-size:21px}#sound-toggle[aria-pressed=true]{background:#e5eadb}#voice-caption{position:fixed;bottom:126px;left:50%;transform:translateX(-50%);z-index:6;max-width:88vw;width:max-content;background:#f7f6efe8;border:1px solid #c7c8ba;padding:12px 20px;border-radius:4px;font:14px/1.7 system-ui;text-align:center;pointer-events:none}';document.head.append(style);
-let ctx,master,timer,enabled=false,step=0,spoken=false,duck=false;
-const voice=new Audio('assets/fancy-greeting.wav');voice.preload='none';voice.volume=.9;
-function level(){if(ctx&&master)master.gain.setTargetAtTime(enabled&&!document.hidden?(duck?.035:.11):0,ctx.currentTime,.3);}
-function note(hz,t,duration){const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=hz;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.22,t+.045);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+duration+.1);}
-function schedule(){if(!enabled||document.hidden)return;const chords=[[261.63,329.63,392,523.25],[220,261.63,329.63,440],[174.61,220,261.63,349.23],[196,246.94,293.66,392]];const chord=chords[Math.floor(step/8)%4];note(chord[step%4],ctx.currentTime+.03,2.6);if(step%8===0)note(chord[0]/2,ctx.currentTime+.03,4);step++;}
-async function toggle(on){enabled=on;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'关闭背景音乐':'开启背景音乐');try{if(on){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('unsupported');ctx??=new C();if(!master){master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);}await ctx.resume();if(!timer){schedule();timer=setInterval(schedule,650);}}else{clearInterval(timer);timer=null;voice.pause();caption.hidden=true;duck=false;}level();}catch{enabled=false;button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','声音暂不可用，点击重试');}}
-button.addEventListener('click',()=>toggle(!enabled));
-// An explicit user gesture is required by mobile browsers for sound.
-document.addEventListener('click',e=>{if(e.target.closest('#enter')&&!spoken){toggle(true);voice.load();}},{capture:true});
-window.addEventListener('fancy-greet',()=>{if(spoken)return;spoken=true;duck=true;level();caption.hidden=false;voice.play().catch(()=>{caption.hidden=true;duck=false;level();});});
-voice.addEventListener('ended',()=>{duck=false;caption.hidden=true;level();});voice.addEventListener('error',()=>{duck=false;caption.hidden=true;level();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){voice.pause();caption.hidden=true;duck=false;}level();});
+const voice=new Audio('assets/fancy-greeting-recorded-v21.m4a');voice.preload='none';voice.volume=1;
+let ctx,master,timer,noise,enabled=false,spoken=false,duck=false,userMuted=false,voiceRequested=false,unlocked=false;
+let step=0,nextNote=0;
+const BPM=112,STEP=60/BPM/4;
+const chords=[[60,64,67,71],[57,60,64,69],[53,57,60,65],[55,59,62,67]];
+const tunes=[[76,-1,79,-1,81,79,-1,76,74,-1,76,79,-1,76,72,-1],[76,-1,72,76,-1,79,76,-1,74,-1,72,-1,69,72,-1,-1],[72,-1,77,-1,76,72,69,-1,72,-1,74,76,-1,72,69,-1],[74,-1,79,78,79,-1,74,-1,71,74,-1,79,76,74,72,-1]];
+const hz=m=>440*2**((m-69)/12);
+function level(){if(ctx&&master)master.gain.setTargetAtTime(enabled&&!document.hidden?(duck?.035:.16):0,ctx.currentTime,.22);}
+function tone(midi,t,duration,volume=.14,type='triangle',cutoff=2600){const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();osc.type=type;osc.frequency.setValueAtTime(hz(midi),t);filter.type='lowpass';filter.frequency.setValueAtTime(cutoff,t);filter.frequency.exponentialRampToValueAtTime(Math.max(180,cutoff/3),t+duration);gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(volume,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+duration+.025);}
+function kick(t){const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.setValueAtTime(120,t);osc.frequency.exponentialRampToValueAtTime(46,t+.13);gain.gain.setValueAtTime(.4,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.23);osc.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+.25);}
+function percussion(t,snare=false,accent=false){const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=noise;filter.type=snare?'bandpass':'highpass';filter.frequency.value=snare?1800:6800;filter.Q.value=snare?.8:.5;const duration=snare?.13:.045;gain.gain.setValueAtTime(snare?.18:accent?.09:.045,t);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);source.connect(filter);filter.connect(gain);gain.connect(master);source.start(t);source.stop(t+duration+.01);}
+function scheduleStep(n,t){const beat=n%16,bar=Math.floor(n/16)%8,chord=chords[Math.floor(bar/2)],melody=tunes[Math.floor(bar/2)];if(beat%4===0)kick(t);if(beat===4||beat===12)percussion(t,true);if(beat%2===0)percussion(t,false,beat%4===2);if([0,3,8,11].includes(beat))tone(chord[0]-24,t,.24,.25,'sine',500);if(beat===2||beat===10)for(const m of chord)tone(m,t,.22,.043,'triangle',1900);const note=melody[beat];if(note>=0)tone(note+(bar%2&&beat===14?12:0),t,.25,.14,'triangle',3200);}
+function scheduler(){if(!enabled||document.hidden||!ctx||ctx.state==='suspended')return;if(nextNote<ctx.currentTime-.15)nextNote=ctx.currentTime+.04;while(nextNote<ctx.currentTime+.12){scheduleStep(step,nextNote);step=(step+1)%128;nextNote+=STEP;}}
+function ensureContext(){if(ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Web Audio unavailable');ctx=new C();master=ctx.createGain();master.gain.value=0;const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-12;limiter.knee.value=15;limiter.ratio.value=4;master.connect(limiter);limiter.connect(ctx.destination);noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.2),ctx.sampleRate);const data=noise.getChannelData(0);let seed=127;for(let i=0;i<data.length;i++){seed=(seed*16807)%2147483647;data[i]=seed/2147483647*2-1;}}
+async function toggle(on){enabled=on;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'关闭背景音乐':'开启背景音乐');try{if(on){ensureContext();await ctx.resume();if(!enabled)return;nextNote=ctx.currentTime+.04;if(!timer)timer=setInterval(scheduler,25);scheduler();}else{clearInterval(timer);timer=null;voice.pause();caption.hidden=true;duck=false;}level();}catch{enabled=false;clearInterval(timer);timer=null;button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','声音暂不可用，点击重试');}}
+function unlockVoice(){if(unlocked)return;unlocked=true;voice.muted=true;voice.play().then(()=>{if(!voiceRequested){voice.pause();voice.currentTime=0;}voice.muted=false;}).catch(()=>{voice.muted=false;unlocked=false;});}
+button.addEventListener('click',()=>{userMuted=enabled;toggle(!enabled);});
+// Unlock on the physical gesture, before loading or a camera transition can consume activation.
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#enter')||e.target.closest('#viewport')){unlockVoice();}},{capture:true});
+document.addEventListener('click',e=>{if(e.target.closest('#enter')&&!spoken&&!userMuted){toggle(true);unlockVoice();}},{capture:true});
+window.addEventListener('fancy-greet',()=>{if(spoken||userMuted)return;spoken=true;voiceRequested=true;duck=true;voice.muted=false;if(!enabled)toggle(true);level();caption.hidden=false;voice.play().catch(()=>{spoken=false;voiceRequested=false;caption.hidden=true;duck=false;level();});});
+function endVoice(){voiceRequested=false;duck=false;caption.hidden=true;level();}
+voice.addEventListener('ended',endVoice);voice.addEventListener('error',endVoice);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){voice.pause();endVoice();if(ctx)ctx.suspend().catch(()=>{});}else if(enabled&&ctx){ctx.resume().then(()=>{nextNote=ctx.currentTime+.04;level();}).catch(()=>{});}level();});
+window.addEventListener('pagehide',()=>{voice.pause();clearInterval(timer);timer=null;if(ctx)ctx.suspend().catch(()=>{});});
+window.addEventListener('pageshow',e=>{if(e.persisted&&enabled)toggle(true);});
