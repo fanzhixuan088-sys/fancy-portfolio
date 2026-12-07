@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {brands} from './brand-manifest.js?v=17';
+import {brands} from './brand-manifest.js?v=22';
 
 const PAPER='#eeeee7',INK='#717569';
 export function createBrandRoom({root,clickable,onOpen,onSelect,loadImage,paused=()=>false}){
