@@ -147,8 +147,8 @@ export function doorSign(text,w=1000,h=360){const[c,x]=canvas(Math.round(w),Math
 
 export function referenceTitle(text,aspect=3.13){
  const h=Math.min(640,2048/Math.max(1,aspect)),w=Math.round(h*aspect),[c,x]=canvas(w,Math.round(h));
- let size=h*.76;const family=DISPLAY_FONT;x.font='500 '+size+'px '+family;size=Math.min(size,w*.86/Math.max(1,x.measureText(text).width)*size);x.font='500 '+size+'px '+family;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
- x.fillStyle='#42463b';x.fillText(text,w/2,h*.53);const t=texture(c);t.userData.layout={kind:'referenceText',text};return t;
+ let size=h*.76;const family='"Arial Black","Arial Rounded MT Bold","Chalkboard SE",sans-serif';x.font='900 '+size+'px '+family;size=Math.min(size,w*.86/Math.max(1,x.measureText(text).width)*size);x.font='900 '+size+'px '+family;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+ x.strokeStyle='#42463b';x.lineWidth=Math.max(2.5,h*.010);x.strokeText(text,w/2,h*.53);x.strokeStyle='#787d6a';x.lineWidth=Math.max(1,h*.003);x.strokeText(text,w/2+1.8,h*.53+1.2);const t=texture(c);t.userData.layout={kind:'referenceText',text};return t;
 }
 export function botanical(kind=0){const[c,x]=canvas(480,900);x.strokeStyle='#7d876e';x.lineWidth=2.2;const top=kind===2?180:70;x.beginPath();x.moveTo(240,875);x.bezierCurveTo(205,600,280,350,225,top);x.stroke();
  for(let j=0;j<9;j++){const y=220+j*67,side=j%2?-1:1,base=240+Math.sin(j*.7)*12;x.beginPath();x.moveTo(base,y+50);x.bezierCurveTo(base+side*130,y-36,base+side*175,y-30,base+side*160,y+22);x.bezierCurveTo(base+side*105,y+66,base+side*30,y+58,base,y+50);x.fillStyle=j%3?'#b6c0a5':'#cbd0b6';x.fill();x.stroke();line(x,[[base,y+50],[base+side*135,y+14]],1,'#8b987a');}
@@ -159,3 +159,6 @@ export function botanical(kind=0){const[c,x]=canvas(480,900);x.strokeStyle='#7d8
 export function projectCover(i,image,pageCount){const[c,x]=canvas(600,780,'#f5f3e9');paper(x,600,780);rect(x,15,15,570,750);rect(x,28,28,544,724);x.textAlign='center';x.fillStyle='#454b3e';let size=32;x.font=size+'px '+DISPLAY_FONT;size=Math.min(size,500/Math.max(1,x.measureText(projectNames[i]).width)*size);x.font=size+'px '+DISPLAY_FONT;x.fillText(projectNames[i],300,103);const w=510,h=w*image.height/image.width;x.drawImage(image,45,195+(350-h)/2,w,h);rect(x,44,194+(350-h)/2,w+2,h+2);x.fillStyle='#7a806d';x.font='21px '+DISPLAY_FONT;x.fillText('VIEW CASE STUDY',300,620);x.font='16px '+DISPLAY_FONT;x.fillText(String(pageCount).padStart(2,'0')+' PAGES / 点击查看完整项目',300,662);line(x,[[220,700],[380,700]],1,'#aaa996');return texture(c);}
 
 export function servicesSign(w=1000,h=1100){const t=sign('',w,h),x=t.image.getContext('2d');const labels=['UI 设计','品牌设计','AI工作流','交互设计'];x.textAlign='center';x.textBaseline='middle';x.fillStyle='#626957';x.font=Math.min(h*.095,w*.13)+'px '+DISPLAY_FONT;labels.forEach((label,i)=>x.fillText(label,w/2,h*(.24+i*.17)));t.needsUpdate=true;t.userData.layout={kind:'services',labels};return t;}
+
+// This lettering belongs only to the entrance greeting; all other labels keep system fonts.
+export function welcomeWord(aspect=3.1/.7){const h=460,w=Math.round(h*aspect),[c,x]=canvas(w,h);let size=h*.68;const family="'WelcomeHand','Chalkboard SE','Comic Sans MS',sans-serif";x.font=size+'px '+family;size=Math.min(size,w*.84/Math.max(1,x.measureText('welcome').width)*size);x.font=size+'px '+family;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#45483c';x.fillText('welcome',w/2,h/2);const t=texture(c);t.userData.preserveAspect=true;return t;}

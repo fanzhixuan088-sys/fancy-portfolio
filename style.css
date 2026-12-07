@@ -19,3 +19,5 @@ html,body,button,a,input,select,textarea,dialog,h1,h2,h3,small{font-family:var(-
 
 /* Standard typography for every biography paragraph and list, including AI practice. */
 #detail-content,#detail-content p,#detail-content ul,#detail-content ol,#detail-content li,#detail-content section,#detail-content h2,#detail-content strong{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif!important;font-style:normal!important;letter-spacing:normal!important}#detail-content li{font-size:16px;line-height:1.85;font-weight:400}#detail-content ul,#detail-content ol{padding-left:1.5em}#detail-content h2{font-weight:600}
+
+@font-face{font-family:WelcomeHand;src:local("DFPWaWaW5-GB"),local("Chalkboard SE"),url("assets/fonts/ZCOOLKuaiLe-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}

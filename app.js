@@ -1,9 +1,9 @@
 import * as T from './vendor/three.module.js';
-import * as A from './art.js?v=19';
+import * as A from './art.js?v=20';
 import {renderContact} from './contact-ui.js';
 import {projects,projectForIndex} from './projects-manifest.js';
 import {aboutPanels,slogan} from './about-content.js?v=16';
-import {pencilMaterial,addGinkgo,animateLeaves,createPaperPlane,animateAbout,buildStudio,addPlanterGarden} from './space-details.js?v=19';
+import {pencilMaterial,addGinkgo,animateLeaves,createPaperPlane,animateAbout,buildStudio,addPlanterGarden} from './space-details.js?v=20';
 const $=s=>document.querySelector(s),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const state={room:'entrance',busy:false,paused:matchMedia('(prefers-reduced-motion: reduce)').matches,walk:-6,gallery:-1.75,story:0,selected:0,hover:null,contactSelected:null};
 const scene=new T.Scene();scene.background=new T.Color('#f5f4f0');scene.fog=new T.Fog('#f5f4f0',28,85);
@@ -56,7 +56,7 @@ function buildCorridor(portrait,tree,poster){const g=group('corridor');const f=p
  if(name==='gallery'){const ui=plane(pivot,1.58,1.87625,A.doorSheet('ui'),1.1,2.9,.06);ui.rotation.z=-.07;const hero=plane(pivot,1.42,1.68625,A.doorSheet('hero'),1.17,1.0,.085);hero.rotation.z=.08;for(const m of[ui,hero]){details.push(m);clickable(m,'corridor',()=>enterRoom(name));m.userData.doorName=name;}}
  doors[name]={pivot,side,z,leaf,details,sign,frameParts:frame.children.filter(m=>m.isMesh&&m!==sign)};path(frame,[[-1.9,2.4,.1],[-1.5,2.2,.1],[-1.65,2.5,.1]],'#6f7066');}
  welcomeTitle=plane(g,7.2,2.3,A.referenceTitle('fancy'),0,1.9,-17);welcomeTitle.material.depthWrite=false;welcomeTitle.renderOrder=1;
- welcomeCaption=plane(g,3.1,.7,A.textTex('welcome',100),0,.7,-16.8);
+ welcomeCaption=plane(g,3.1,.7,A.welcomeWord(),0,.7,-16.8);if(document.fonts)document.fonts.load('32px WelcomeHand').then(()=>{const previous=welcomeCaption.material.map;welcomeCaption.material.map=A.welcomeWord();welcomeCaption.material.needsUpdate=true;previous.dispose();}).catch(()=>{});
  for(const [kind,x,y,w,rot]of [['pencil',-3.05,4.25,1.05,-.5],['brush',3.05,1.35,1,.5],['palette',2.9,4.4,1.1,.15],['cursor',-3.1,1.55,.65,-.3],['spark',-2.3,5,.45,0],['spark',3.65,3.1,.35,0]]){const m=plane(g,w,w,A.doodle(kind),x,y,-16.5);m.rotation.z=rot;welcomeDecor.push(m);floaters.push({mesh:m,y,phase:x,speed:.04});}
  for(const [side,z,kind,y]of [[-1,-20,'process',3.4],[1,-22,'ideas',3.2],[1,-31,'pencil',3.7],[-1,-35,'spark',3.5],[1,-47,'ideas',3.4],[-1,-63,'process',3.1]]){const m=plane(g,kind==='process'?3.4:2,kind==='process'?2.3:2,A.doodle(kind),side*4.43,y,z);m.rotation.y=side===-1?Math.PI/2:-Math.PI/2;}
  for(const [side,z,y]of [[-1,-9,3.1],[1,-12,3.6],[-1,-44,3.4]]){const note=plane(g,1.2,1.4,A.doorSheet('ui'),side*4.42,y,z);note.rotation.y=side===-1?Math.PI/2:-Math.PI/2;note.rotation.z=.045;}
