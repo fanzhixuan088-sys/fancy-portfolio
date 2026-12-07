@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import * as A from './art.js';
+import * as A from './art.js?v=19';
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export function pencilMaterial(map,{paper='#f5f4f0',ink='#53564b',cutoff=.02,strength=1,colorRetention=0}={}){
  return new T.ShaderMaterial({transparent:true,depthWrite:true,side:T.DoubleSide,uniforms:{drawing:{value:map},paperTone:{value:new T.Color(paper)},inkTone:{value:new T.Color(ink)},cutoff:{value:cutoff},strength:{value:strength},colorRetention:{value:colorRetention}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D drawing;uniform vec3 paperTone;uniform vec3 inkTone;uniform float cutoff;uniform float strength;uniform float colorRetention;varying vec2 vUv;
