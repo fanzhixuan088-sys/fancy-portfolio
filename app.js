@@ -2,7 +2,7 @@ import * as T from './vendor/three.module.js';
 import * as A from './art.js?v=20';
 import {renderContact} from './contact-ui.js';
 import {projects,projectForIndex} from './projects-manifest.js';
-import {aboutPanels,slogan} from './about-content.js?v=16';
+import {aboutPanels,slogan} from './about-content.js?v=23';
 import {pencilMaterial,addGinkgo,animateLeaves,createPaperPlane,animateAbout,buildStudio,addPlanterGarden} from './space-details.js?v=20';
 const $=s=>document.querySelector(s),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const state={room:'entrance',busy:false,paused:matchMedia('(prefers-reduced-motion: reduce)').matches,walk:-6,gallery:-1.75,story:0,selected:0,hover:null,contactSelected:null};
